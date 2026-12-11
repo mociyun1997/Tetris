@@ -16,5 +16,6 @@ Run Build Task** (or press `Ctrl+Shift+B`). The executable is created at
 Run `bin\main.exe` to play. Use the arrow keys to move and rotate, Space to
 hard-drop, P to pause, R to restart, and Esc to quit.
 
-The current score is shown beside the board. Each cleared line adds 10 points;
-restarting a game resets the score.
+The current score is shown beside the board. Each accelerated downward move
+adds 10 points, and each cleared line adds 100 points. Restarting a game resets
+the score.
