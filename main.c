@@ -232,18 +232,6 @@ static void lock_piece(Game *game)//定义一个函数，用于将当前方块�
     spawn_piece(game);//调用spawn_piece函数生成新的方块并将其放置在游戏区域的顶部。
 } // 结束当前代码块。
 
-static bool soft_drop_piece(Game *game)//加速下降当前方块，并在成功下降一格后增加积分
-{ // 开始一个新的代码作用域。
-    if (!can_place(game, game->current_piece, game->rotation, // 判断条件成立时执行对应的游戏处理。
-                   game->piece_x, game->piece_y + 1)) { // 执行当前游戏逻辑或更新运行状态。
-        return false;//当前方块无法继续下降；
-    } // 结束当前代码块。
-
-    ++game->piece_y;//将当前方块向下移动一格；
-    game->score += 10ULL;//加速下降一格增加10分；
-    return true;//返回下降成功；
-} // 结束当前代码块。
-
 static void draw_block(int x, int y, unsigned int color, int inset) // 声明模块内部使用的静态变量或函数。
 { // 开始一个新的代码作用域。
     easyx_fill_rect(x + inset, y + inset, CELL_SIZE - inset * 2, // 调用 EasyX 桥接函数完成图形或窗口操作。
@@ -375,7 +363,11 @@ int main(void) // 声明本作用域需要使用的局部变量。
                 last_gravity = now; // 更新变量、结构体成员或数组元素的值。
             } else { // 前面的条件均不满足时执行默认处理。
                 if (down && now - last_soft_drop >= 45) { // 判断条件成立时执行对应的游戏处理。
-                    if (!soft_drop_piece(&game)) { // 判断条件成立时执行对应的游戏处理。
+                    if (can_place(&game, game.current_piece, game.rotation, // 判断条件成立时执行对应的游戏处理。
+                                  game.piece_x, game.piece_y + 1)) { // 执行当前游戏逻辑或更新运行状态。
+                        ++game.piece_y; // 更新计数或坐标的数值。
+                        game.score += 10;//按下方向键加速下降一格增加10分；
+                    } else { // 前面的条件均不满足时执行默认处理。
                         lock_piece(&game); // 锁定方块并继续处理消行与生成新方块。
                     } // 结束当前代码块。
                     last_soft_drop = now; // 更新变量、结构体成员或数组元素的值。
