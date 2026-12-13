@@ -19,4 +19,6 @@ hard-drop, P to pause, R to restart, and Esc to quit.
 The current score is shown beside the board. Each successful row moved down
 with the Down arrow adds 10 points, and each cleared line adds 100 points.
 Automatic falling and hard drops do not add drop points. Restarting a game
-resets the score.
+resets the score. Every 10 cleared lines advances the level; each level
+shortens the automatic fall interval by 50 ms, from 650 ms initially to a
+100 ms minimum. Level progression does not affect scoring.

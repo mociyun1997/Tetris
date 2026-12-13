@@ -13,6 +13,10 @@
 #define WINDOW_HEIGHT 674//定义游戏窗口的高度为674像素；
 #define BOARD_LEFT 24//定义游戏棋盘的左边界为24像素；
 #define BOARD_TOP 20//定义游戏棋盘的上边界为20像素；
+#define LINES_PER_LEVEL 10//每消除10行提升一个等级；
+#define INITIAL_GRAVITY_INTERVAL 650//定义初始自动下降间隔，单位为毫秒；
+#define GRAVITY_INTERVAL_STEP 50//每提升一个等级缩短的自动下降间隔；
+#define MIN_GRAVITY_INTERVAL 100//定义自动下降间隔下限，单位为毫秒；
 
 #define GAME_BACKGROUND 0x10131C//定义游戏背景颜色为深蓝色；
 #define COLOR_PANEL 0x191E2A//定义游戏面板颜色；
@@ -27,6 +31,8 @@ typedef struct { // 定义保存游戏运行状态的结构体类型。
     int piece_x;//定义方块的X坐标；
     int piece_y;//定义方块的Y坐标；
     unsigned long long score;//记录当前对局的累计分数；
+    int lines_cleared;//记录当前对局累计消除的行数；
+    int level;//记录当前游戏等级；
     bool game_over;//定义游戏是否结束；
 } Game;//定义游戏结构体，包含游戏的各种状态信息；
 
@@ -175,6 +181,7 @@ static void spawn_piece(Game *game)//定义一个函数，用于生成新的方�
 static void start_game(Game *game) // 声明模块内部使用的静态变量或函数。
 { // 开始一个新的代码作用域。
     memset(game, 0, sizeof(*game));//将游戏结构体的所有成员初始化为0，表示游戏开始时的初始状态；
+    game->level = 1;//将游戏等级初始化为1；
     piece_bag_index = 7;//将方块袋索引设置为7，表示需要重新填充方块袋；
     spawn_piece(game);//调用spawn_piece函数生成新的方块并将其放置在游戏区域的顶部。
 } // 结束当前代码块。
@@ -213,6 +220,7 @@ static void lock_piece(Game *game)//定义一个函数，用于将当前方块�
 { // 开始一个新的代码作用域。
     int row; // 声明本作用域需要使用的局部变量。
     int column; // 声明本作用域需要使用的局部变量。
+    int cleared_lines;//记录本次消除的行数；
 
     for (row = 0; row < 4; ++row) { // 循环遍历棋盘、方块或数组中的元素。
         for (column = 0; column < 4; ++column) { // 循环遍历棋盘、方块或数组中的元素。
@@ -228,9 +236,26 @@ static void lock_piece(Game *game)//定义一个函数，用于将当前方块�
         } // 结束当前代码块。
     } // 结束当前代码块。
 
-    game->score += 100ULL * (unsigned int)clear_full_lines(game);//每消除一行增加100分；
+    cleared_lines = clear_full_lines(game);//清除完整行并记录本次消除的行数；
+    game->score += 100ULL * (unsigned int)cleared_lines;//每消除一行增加100分；
+    game->lines_cleared += cleared_lines;//累计本次消除的行数；
+    game->level = game->lines_cleared / LINES_PER_LEVEL + 1;//每累计消除10行提升一个等级；
     spawn_piece(game);//调用spawn_piece函数生成新的方块并将其放置在游戏区域的顶部。
 } // 结束当前代码块。
+
+static DWORD gravity_interval(const Game *game)
+{
+    int interval;
+
+    if (game->level >=
+        (INITIAL_GRAVITY_INTERVAL - MIN_GRAVITY_INTERVAL) /
+                GRAVITY_INTERVAL_STEP + 1) {
+        return MIN_GRAVITY_INTERVAL;
+    }
+    interval = INITIAL_GRAVITY_INTERVAL -
+               (game->level - 1) * GRAVITY_INTERVAL_STEP;
+    return (DWORD)interval;
+}
 
 static void draw_block(int x, int y, unsigned int color, int inset) // 声明模块内部使用的静态变量或函数。
 { // 开始一个新的代码作用域。
@@ -243,16 +268,20 @@ static void draw_game(const Game *game, bool paused)//定义一个函数，用�
     int row;//定义行变量，用于遍历游戏区域的每一行；
     int column;//定义列变量，用于遍历游戏区域的每一列；
     char score_text[32];//保存待绘制的分数字符串；
+    char level_text[16];//保存待绘制的等级字符串；
 
     easyx_clear(GAME_BACKGROUND);//调用easyx_clear函数清除整个游戏窗口，并将背景颜色设置为GAME_BACKGROUND。
     easyx_fill_rect(BOARD_LEFT - 2, BOARD_TOP - 2,//绘制游戏区域的边框，左上角坐标为(BOARD_LEFT - 2, BOARD_TOP - 2)，宽度和高度为
                     BOARD_WIDTH * CELL_SIZE + 4,//宽度为游戏区域的宽度乘以单元格大小加上4个像素，表示边框的厚度；
                     BOARD_HEIGHT * CELL_SIZE + 4,//高度为游戏区域的高度乘以单元格大小加上4个像素，表示边框的厚度；
                     COLOR_GRID, 0x30384A);//颜色为COLOR_GRID，边框颜色为深蓝色。
-    easyx_fill_rect(426, BOARD_TOP + 16, 120, 78, COLOR_PANEL, 0x49546A);//绘制分数显示面板；
+    easyx_fill_rect(426, BOARD_TOP + 16, 120, 124, COLOR_PANEL, 0x49546A);//绘制分数和等级显示面板；
     easyx_text(438, BOARD_TOP + 26, "SCORE", 18, COLOR_ACCENT);//绘制分数标题；
     snprintf(score_text, sizeof(score_text), "%llu", game->score);//将当前分数转换为文本；
     easyx_text(438, BOARD_TOP + 54, score_text, 22, COLOR_TEXT);//绘制当前累计分数；
+    easyx_text(438, BOARD_TOP + 88, "LEVEL", 18, COLOR_ACCENT);//绘制等级标题；
+    snprintf(level_text, sizeof(level_text), "%d", game->level);//将当前等级转换为文本；
+    easyx_text(438, BOARD_TOP + 116, level_text, 22, COLOR_TEXT);//绘制当前等级；
 
     for (row = 0; row < BOARD_HEIGHT; ++row) {//遍历游戏区域的每一行，绘制每个单元格的状态；
         for (column = 0; column < BOARD_WIDTH; ++column) {//遍历游戏区域的每个单元格，获取当前单元格的值，表示该单元格的状态，0表示空白，1-7表示不同类型的方块；
@@ -374,7 +403,7 @@ int main(void) // 声明本作用域需要使用的局部变量。
                     last_gravity = now; // 更新变量、结构体成员或数组元素的值。
                 } // 结束当前代码块。
 
-                if (now - last_gravity >= 650) { // 判断条件成立时执行对应的游戏处理。
+                if (now - last_gravity >= gravity_interval(&game)) { // 判断条件成立时执行对应的游戏处理。
                     if (can_place(&game, game.current_piece, game.rotation, // 判断条件成立时执行对应的游戏处理。
                                   game.piece_x, game.piece_y + 1)) { // 执行当前游戏逻辑或更新运行状态。
                         ++game.piece_y; // 更新计数或坐标的数值。
