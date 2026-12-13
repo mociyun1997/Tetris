@@ -18,9 +18,10 @@
 #define GRAVITY_INTERVAL_STEP 50//每提升一个等级缩短的自动下降间隔；
 #define MIN_GRAVITY_INTERVAL 100//定义自动下降间隔下限，单位为毫秒；
 
-#define GAME_BACKGROUND 0x10131C//定义游戏背景颜色为深蓝色；
-#define COLOR_PANEL 0x191E2A//定义游戏面板颜色；
-#define COLOR_GRID 0x252C3B//定义游戏网格颜色；
+#define GAME_BACKGROUND 0x1976D2//定义游戏窗口背景颜色为蓝色；
+#define BOARD_BACKGROUND 0x1565C0//定义棋盘空格背景颜色为深蓝色；
+#define COLOR_PANEL 0x1976D2//定义游戏面板颜色为蓝色；
+#define COLOR_GRID 0x1565C0//定义游戏棋盘网格颜色为深蓝色；
 #define COLOR_TEXT 0xE8EDF7//定义游戏文本颜色；
 #define COLOR_ACCENT 0x55D6BE//定义游戏强调颜色；
 
@@ -260,7 +261,7 @@ static DWORD gravity_interval(const Game *game)
 static void draw_block(int x, int y, unsigned int color, int inset) // 声明模块内部使用的静态变量或函数。
 { // 开始一个新的代码作用域。
     easyx_fill_rect(x + inset, y + inset, CELL_SIZE - inset * 2, // 调用 EasyX 桥接函数完成图形或窗口操作。
-                    CELL_SIZE - inset * 2, color, 0x10131C);//调用easyx_fill_rect函数绘制一个方块，方块的左上角坐标为(x + inset, y + inset)，宽度和高度为CELL_SIZE减去inset的两倍，颜色为color，边框颜色为深蓝色。
+                    CELL_SIZE - inset * 2, color, 0xFFFFFF);//调用easyx_fill_rect函数绘制一个方块，方块的左上角坐标为(x + inset, y + inset)，宽度和高度为CELL_SIZE减去inset的两倍，颜色为color，边框颜色为白色。
 } // 结束当前代码块。
 
 static void draw_game(const Game *game, bool paused)//定义一个函数，用于绘制游戏棋盘及暂停、结束提示
@@ -287,7 +288,7 @@ static void draw_game(const Game *game, bool paused)//定义一个函数，用�
         for (column = 0; column < BOARD_WIDTH; ++column) {//遍历游戏区域的每个单元格，获取当前单元格的值，表示该单元格的状态，0表示空白，1-7表示不同类型的方块；
             int value_at_cell = game->board[row][column];//获取当前单元格的值，表示该单元格的状态，0表示空白，1-7表示不同类型的方块；
             unsigned int color = value_at_cell == 0//如果当前单元格的值为0，表示该单元格为空白，颜色设置为
-                ? GAME_BACKGROUND//如果当前单元格的值为0，表示该单元格为空白，颜色设置为游戏背景颜色；
+                ? BOARD_BACKGROUND//如果当前单元格的值为0，表示该单元格为空白，颜色设置为棋盘深蓝色；
                 : PIECE_COLORS[value_at_cell - 1];//否则，颜色设置为对应方块的颜色；
             draw_block(BOARD_LEFT + column * CELL_SIZE, // 调用绘制函数更新游戏画面中的图形元素。
                        BOARD_TOP + row * CELL_SIZE, color, 1);//调用draw_block函数绘制当前单元格，左上角坐标为(BOARD_LEFT + column * CELL_SIZE, BOARD_TOP + row * CELL_SIZE)，颜色为color，边距为1个像素。
