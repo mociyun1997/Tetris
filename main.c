@@ -18,10 +18,10 @@
 #define GRAVITY_INTERVAL_STEP 50//每提升一个等级缩短的自动下降间隔；
 #define MIN_GRAVITY_INTERVAL 100//定义自动下降间隔下限，单位为毫秒；
 
-#define GAME_BACKGROUND 0x1976D2//定义游戏窗口背景颜色为蓝色；
-#define BOARD_BACKGROUND 0x1565C0//定义棋盘空格背景颜色为深蓝色；
-#define COLOR_PANEL 0x1976D2//定义游戏面板颜色为蓝色；
-#define COLOR_GRID 0x1565C0//定义游戏棋盘网格颜色为深蓝色；
+#define GAME_BACKGROUND 0xFF9800//定义游戏窗口背景颜色为蓝色；
+#define BOARD_BACKGROUND 0xB54A00//定义棋盘空格背景颜色为深蓝色；
+#define COLOR_PANEL 0xFF9800//定义游戏面板颜色为蓝色；
+#define COLOR_GRID 0xFFFFFF//定义游戏棋盘网格颜色为白色；
 #define COLOR_TEXT 0xE8EDF7//定义游戏文本颜色；
 #define COLOR_ACCENT 0x55D6BE//定义游戏强调颜色；
 
@@ -275,7 +275,7 @@ static void draw_game(const Game *game, bool paused)//定义一个函数，用�
     easyx_fill_rect(BOARD_LEFT - 2, BOARD_TOP - 2,//绘制游戏区域的边框，左上角坐标为(BOARD_LEFT - 2, BOARD_TOP - 2)，宽度和高度为
                     BOARD_WIDTH * CELL_SIZE + 4,//宽度为游戏区域的宽度乘以单元格大小加上4个像素，表示边框的厚度；
                     BOARD_HEIGHT * CELL_SIZE + 4,//高度为游戏区域的高度乘以单元格大小加上4个像素，表示边框的厚度；
-                    COLOR_GRID, 0x30384A);//颜色为COLOR_GRID，边框颜色为深蓝色。
+                    COLOR_GRID, 0xFFFFFF);//颜色为COLOR_GRID，边框颜色为白色。
     easyx_fill_rect(426, BOARD_TOP + 16, 120, 124, COLOR_PANEL, 0x49546A);//绘制分数和等级显示面板；
     easyx_text(438, BOARD_TOP + 26, "SCORE", 18, COLOR_ACCENT);//绘制分数标题；
     snprintf(score_text, sizeof(score_text), "%llu", game->score);//将当前分数转换为文本；
